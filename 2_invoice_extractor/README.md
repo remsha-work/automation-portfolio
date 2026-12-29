@@ -1,45 +1,42 @@
-# Excel Data Cleaning and Sales Report
+# PDF Invoice to Excel Extractor with Validation
 
 ## Problem
-A sales file has duplicate orders, inconsistent city names, mixed price formats and missing quantities.
+Typing invoice details by hand is slow, and errors are easy to miss.
 
 ## Workflow
 ```mermaid
 flowchart LR
-    A[messy_sales.csv] --> B[Remove duplicates] --> C[Standardise city, date, price]
-    C --> D{Quantity present?}
-    D -- Yes --> E[Calculate amount and summaries]
-    D -- No --> F[Needs Review sheet]
-    E --> G[clean_report.xlsx]
+    A[PDF invoices] --> B[Read text] --> C[Find fields] --> D{Checks pass?}
+    D -- Yes --> E[Status: OK]
+    D -- No --> F[Status: reason]
+    E --> G[invoice_register.xlsx]
     F --> G
 ```
 
+## Checks
+- Missing field
+- Subtotal plus tax does not equal total
+- Repeated invoice number
+
 ## Results on the sample data
-| Check | Count |
-|---|---|
-| Rows received | 215 |
-| Duplicates removed | 15 |
-| Rows needing review | 39 |
-| Clean rows | 161 |
+12 invoices: 8 OK, 2 sharing a repeated number, 1 wrong total, 1 missing date.
 
 ## Output
-![Before and after](image_1_before_after.png)
-![Summary](image_2_summary.png)
-
-The report has five sheets: Summary, Clean Data, Needs Review, By City and By Product.
+![Invoice register](image_1_register.png)
 
 ## Files
-- `make_data.py`: creates the messy sample file
-- `clean.py`: cleans it and writes the report
+- `make_invoices.py`: creates the sample PDFs
+- `extract.py`: reads and checks them, then writes the register
+- `invoices/`: sample input
 
 ## Run
 ```bash
-pip install pandas openpyxl
-python make_data.py
-python clean.py
+pip install pandas openpyxl pdfplumber reportlab
+python make_invoices.py
+python extract.py
 ```
 
 ## Limitations
-Written for this column layout. Missing quantities are never guessed, so totals cover clean rows only.
+Works on text-based PDFs with this layout. Scanned invoices or other layouts need extra work.
 
 *Self-initiated demo with made-up data.*
